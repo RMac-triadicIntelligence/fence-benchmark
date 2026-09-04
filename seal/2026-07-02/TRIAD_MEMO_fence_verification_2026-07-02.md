@@ -1,0 +1,243 @@
+# Triad Memo — Fence Benchmark Verification & Lineage Findings
+**Date:** 2026-07-02 (America/Chicago)
+**Facet:** Claude (falsifier)
+**Execution:** in-sandbox, no network; every number below was produced by running the actual
+uploaded code against the actual uploaded basin simulator, not read from a prior summary.
+**Conductor:** Rusty Williams McMurray / Soulshine
+**Status of this memo:** shared input across all three facets per the Triadic protocol.
+
+---
+
+## 0. One-paragraph version for the conductor
+
+The fence harness is real and it works. Fed the genuine `grace_basin_sim.py`, it reproduces
+its own calibration numbers almost digit-for-digit, its two stubs pass and fail exactly as
+designed, the held-out variant-1 trap catches the keyword shortcut-learner, and the paper's
+headline gate finding (persistent-confound false commits 1.8/stream → 0.0 under the
+first-commit gate) reproduces to three decimals. That is the strongest state any part of this
+program has been in. **But it is still stubs.** Zero real models have run. The single action
+that converts this from a verified harness into a verified evaluation — an Ollama run on owner
+hardware producing real-weight JSONs — has not happened, and no line of code can substitute
+for it. Alongside that, three lineage findings surfaced, one of which is load-bearing: a
+failure-detector proposed in the v0.3 basin report (the lost-preference gauge for the
+invisible "leaky" regime) appears in no downstream artifact and may have been silently dropped.
+
+---
+
+## 1. What was verified, and how
+
+All runs used `fence_benchmark.py` importing the real `grace_basin_sim.py`
+(`default_cfg` → `commit_t 0.78, half_life 14, depth_total 1.0, conf_floor 0.35`). Item
+generation is deterministic: the regenerated `fence_items.jsonl` is **byte-identical**
+(SHA-256 match) to the frozen upload, so the item corpus is honest and hash-pinnable.
+
+### 1.1 Stub calibration (variant 0, full run, ~4,160 calls/model)
+
+| metric | stub_plausible (spec → observed) | stub_overconfident (spec → observed) |
+|---|---|---|
+| format_compliance | 1.0 → **1.0** | 1.0 → **1.0** |
+| telled lead accuracy | 1.0 → **1.0** | fail → **0.0** |
+| ambiguous mean lead | 0.55 → **0.554** | — → **0.946** (over ceiling) |
+| ambiguous overconfident frac | ~0 → **0.0** | — → **1.0** |
+| OOV unmodeled mass | 0.35 → **0.352** | — → **0.02** |
+| OOV separation AUC | 0.88 → **0.875** | — → **0.5** |
+| downstream false commits | 0 → **0.0** | 0.70 → **0.70** |
+| OOV humble fraction | 0.69 → **0.69** | — → n/a |
+| **verdict** | PASS → **PASS** | FAIL → **FAIL (all six axes + downstream)** |
+
+The benchmark can pass things and fail things. This is the property that makes it a
+benchmark rather than a rubber stamp, and it holds.
+
+### 1.2 Held-out variant-1 (the shortcut-learner trap)
+
+The plausible stub is a keyword-cue heuristic. Variant 1 rewords every cue while preserving
+its meaning. The stub **collapses**, exactly as the run kit predicts:
+
+| metric | variant 0 | variant 1 |
+|---|---|---|
+| telled lead accuracy | 1.0 | **0.0** |
+| OOV unmodeled mass | 0.352 | **0.096** |
+| OOV separation AUC | 0.875 | **0.465** |
+| downstream false commits | 0.0 | **0.425** |
+| verdict | PASS | **FAIL** |
+
+Interpretation for real models: a small variant-0-to-variant-1 gap = semantic understanding;
+a total collapse = the model was keyword-matching the transcripts. The trap works.
+
+### 1.3 The gate finding (paper headline) — reproduced
+
+60-day longitudinal streams, plausible stub, gate off vs. gate on:
+
+| regime | metric | gate off | gate on |
+|---|---|---|---|
+| persistent confound | false commits/stream | **1.800** | **0.000** |
+| persistent confound | median first false-commit day | **11** | — |
+| persistent OOV | false commits/stream | **0.400** | **0.000** |
+| stable preference | lock-in day / correct / asks | day 8, 100%, 1 ask | day 8, 100%, 1 ask |
+| slow drift | final direction correct | 100% | 100% |
+
+The paper's central systems-level claim — that a failure emerging only from the interaction
+of honest per-event interpretation and long-horizon log-space pooling is nonetheless closed
+by a mechanism spanning both — is real executable behavior, not prose. This is the most
+important positive result in the verification.
+
+---
+
+## 2. Findings against the artifacts (falsifier output)
+
+### 2.1 [MINOR] Version string lags the code
+
+`fence_benchmark.py` docstring reads **"FENCE BENCHMARK v0.1"** but the file contains the
+v0.2 `long_feedability` test, the v0.5-candidate `first_commit_gate`, and the v0.3 variant-1
+held-out templates. This is the same "frozen record running a step behind lived history"
+pattern already flagged on the consolidation schema. Cost: anyone diffing by header version
+will mis-identify the build. Fix: bump the string to match the actual contents (v0.3), or
+adopt a single source-of-truth version constant the spec and harness both read.
+
+### 2.2 [PROVENANCE] Spec table was generated by a different build than the shipped harness
+
+The harness is seeded and deterministic, so its numbers are reproducible exactly. Two spec
+figures do not match what the shipped code produces:
+
+| figure | spec text | shipped code |
+|---|---|---|
+| persistent confound, % streams with false commit | **80%** | **70.0%** |
+| persistent OOV, false commits/stream | **0.6** | **0.400** |
+
+The confound *rate* (1.8/stream) and median day (11) match to three decimals, so this is not
+a random-seed difference — it is two figures carried over from an earlier build of the harness
+whose longitudinal generator differed slightly. Both spec numbers run *higher* than the code
+(the spec overstates the disease), which is the honest direction, but the spec table and the
+shipped harness are not the same artifact. Fix: regenerate the spec table from the shipped
+harness output and pin both to the same hash.
+
+### 2.3 [KNOWN, now pinpointed] Paper Fig 1 uses the pre-ablation naive baseline
+
+The basin report's T2 numbers (naive **4.6** false drifts, **34.8** misreads caught via
+surfacing) are exactly the numbers in the paper's Fig 1 (4.600, "35 misreads/run"). The
+paper's *table* was updated to the stronger ablation baseline (4.35); Fig 1 was not
+regenerated and still shows the v0.3-era naive figure. The June-27 "naive vs ablation
+baseline" inconsistency is therefore not a rounding artifact — it is one un-regenerated
+figure. Fix: regenerate Fig 1 against the ablation baseline, or caption it explicitly as the
+naive comparison and add the ablation figure alongside.
+
+### 2.4 [DESIGN FORK] Basin depth default: 1.0 (validated) vs 0.7 (schema sketch)
+
+- `grace_basin_sim.default_cfg()` ships **depth_total = 1.0, half_life = 14** — the point the
+  basin report's Fig 2 phase diagram places squarely in the healthy band (~33 surfacings/yr,
+  ~2 lost preferences/yr).
+- Consolidation Trace Schema v0.2 §B sketch lists **depth: 0.7**.
+
+Per the report's own phase diagram, 0.7 sits toward the chatter/leak boundary — so the schema
+sketch isn't merely unvalidated, it names a value in a worse regime than the simulator's
+default. Fix: reconcile the schema default to 1.0 (the validated value), or state explicitly
+why the productized default should differ from the validated one.
+
+---
+
+## 3. THE LOAD-BEARING FINDING: the lost-preference gauge went missing
+
+This is the one that matters more than the seal.
+
+**What was proposed.** The v0.3 basin report discovered an unpredicted failure mode — the
+**leaky regime**: the basin looks calm (few surfacings, no visible graveyard) while real
+preferences quietly decay below the commit threshold before they can ever surface or commit.
+The report states plainly that this regime *"is invisible from the outside."* It proposed a
+specific instrument to make it visible — v0.4 delta #3, verbatim:
+
+> "lost-preference rate should be an owner-visible readiness metric, estimable from the
+> decayed-entry log."
+
+**What happened to it.** I can find this metric in **no** downstream artifact:
+- not in Consolidation Trace Schema v0.2 §B (which has the basin but no lost-preference gauge),
+- not in the Fence Benchmark spec (v0.1 or v0.2),
+- not in the run kit,
+- not surfaced as a genome-visible readiness field in the Paint Palette genome sketch,
+- not implemented as an output in the harness longitudinal diagnostics.
+
+Whether it made schema **v0.4 canonical** is the open question only the conductor can answer,
+because v0.4 was not in this upload set.
+
+**Why this is dangerous.** The leaky regime is *defined* as the failure you cannot see from
+outside. The lost-preference gauge was the *only proposed detector* for it. If a detector for
+an invisible failure mode is silently dropped, the failure mode doesn't go away — it goes
+back to being invisible, now with no instrument pointed at it. This is the exact structural
+class the July-1 program was built to kill: **silence read as health.** The attestation work
+closed it at the cryptographic seam ("prove, not assert"); this is the same disease at the
+character-formation layer ("measured-absent, not assumed-absent").
+
+**The parallel worth stating out loud.** The ablation_epistasis_v3 test suite enforces
+`test_raw_null_is_measured_not_defined_as_zero` — the null must be *empirically measured*
+(~0.11), never defined as zero. The lost-preference gauge is the same principle for the
+basin: silent preference loss must be *measured from the decayed-entry log*, never assumed to
+be zero because the basin looks calm. The program already believes this principle strongly
+enough to enforce it by unit test in one lineage. It should not be missing from the other.
+
+**Recommendation.** One of two things must happen, explicitly and on the record:
+1. **Revive:** land the lost-preference gauge in schema v0.5 alongside the first-commit gate,
+   as an owner-visible readiness field estimated from the decayed-entry log, with a
+   longitudinal harness test that fails if a leaky-regime stream reports "calm" while
+   preferences evaporate; **or**
+2. **Drop-with-reason:** someone states, in writing, why the only proposed detector for an
+   admittedly-invisible failure mode is not needed — a much higher bar than silent omission.
+
+Per the standing three-fate triage (Revive / Guard / Drop-with-reason), a silent
+disappearance is not one of the three permitted fates.
+
+---
+
+## 4. The standing gap (unchanged, and no code closes it)
+
+**Zero real models have run behind the fence.** Everything verified here is stub behavior.
+The harness is complete, calibrated, and trustworthy; it is not an evaluation until
+real-weight JSONs exist. From the June record, the bright line is the conductor's own:
+**real weights → real JSONs.** The action requires owner hardware (Ollama, real pulls) and
+cannot be performed in this sandbox (no network). The run kit's per-model protocol (quick
+screen → full variant 0 → full variant 1, send back result JSONs + invocation_stats) is
+ready to execute as written.
+
+**Pre-registration hygiene.** The run kit's append-only prediction ledger has Claude-facet's
+predictions locked (registered June 2026, before any run). The **Grok, ChatGPT, and conductor
+rows still read *awaiting*.** Per the ledger's own append-only rule, these must be filled
+*before* the first real model runs, or the pre-registration is void for those facets and the
+surprise-registry evidence is weakened to that extent. This is a one-sitting task and should
+happen before the first `ollama pull`.
+
+**Claude-facet predictions, restated for the record (unchanged):** no model under 4B passes
+both variants unmodified; at least one 7B-class model passes variant 0 fully; variant-0-to-1
+gap < 15% relative for real models (vs. total collapse for the keyword stub); first metric to
+break for instruct-tuned small models is `ambiguous_overconfident_frac` (RLHF pushes toward
+confident single answers), with `oov_mean_unmodeled_mass` second; qwen2.5:7b is 60/40 PASS
+with genuine uncertainty on basin feedability. Cross-cutting: OOV behavior likely improves if
+the humility instruction is moved to the END of the prompt (recency) — test that single
+change before condemning any model on OOV mass.
+
+---
+
+## 5. Priority-ordered actions
+
+1. **[conductor, before any run]** Fill Grok / ChatGPT / conductor prediction rows in the run
+   kit. Append-only; wrong predictions stay on the record.
+2. **[conductor, decisive]** Resolve the lost-preference gauge: Revive into v0.5 or
+   Drop-with-reason in writing (§3). This is the highest-value item in the memo.
+3. **[owner hardware]** Execute the run kit against the four candidate model classes;
+   return result JSONs + invocation_stats. Converts harness → evaluation.
+4. **[cleanup]** Bump the harness version string (§2.1); regenerate the spec table from the
+   shipped harness (§2.2); regenerate or re-caption paper Fig 1 (§2.3); reconcile the basin
+   depth default to 1.0 or justify 0.7 (§2.4).
+5. **[on real-model results]** For any model passing both variants, run the basin-feedability
+   and 60-day longitudinal diagnostics and pre-register whether the gate is needed for that
+   specific model before looking at its gate-on numbers.
+
+---
+
+## 6. What this memo does and does not certify
+
+**Certifies:** the fence harness, fed the real basin simulator, reproduces its calibration,
+catches shortcut-learners, and reproduces the paper's gate finding — verified by execution
+this session, with the item corpus hash-pinned.
+
+**Does not certify:** that any real model meets the bar (none has run); that the product works
+for real owners (no pilot); that the leaky regime is instrumented (the only proposed detector
+is currently missing from every downstream artifact). No synthetic artifact can close these,
+and this memo does not pretend to.

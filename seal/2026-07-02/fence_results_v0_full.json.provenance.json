@@ -1,0 +1,9 @@
+{
+  "created": "2026-07-02T06:28:48-05:00",
+  "observed_verdict": "plausible PASS / overconfident FAIL(6 axes); gate off confound 1.800->0.000, day 11; DEVIATIONS: confound streams_with_false=0.700 (spec 0.80), OOV false=0.400 (spec 0.6)",
+  "parent_hash": null,
+  "role": "observed_output_variant0_full",
+  "sha256": "f755065b85b6485487bf2b607d7b6bec2f8019bfa4536451ec196d320df519e1",
+  "status": "produced_this_session",
+  "target": "Organism fence-benchmark / character-formation lineage"
+}

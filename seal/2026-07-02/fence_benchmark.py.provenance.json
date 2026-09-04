@@ -1,0 +1,9 @@
+{
+  "created": "2026-07-02T06:28:48-05:00",
+  "observed_verdict": "version string reads v0.1 but contains v0.2/v0.3/v0.5-candidate code; both stubs calibrate to spec; variant-1 trap catches shortcut learner",
+  "parent_hash": null,
+  "role": "harness_under_test",
+  "sha256": "98f66a9026bde20645f7c448c14f5be185c2087a2fc927d79ba15a644c40d297",
+  "status": "verified_pass_stubs_only",
+  "target": "Organism fence-benchmark / character-formation lineage"
+}

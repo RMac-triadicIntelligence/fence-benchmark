@@ -1,0 +1,9 @@
+{
+  "created": "2026-07-02T06:28:48-05:00",
+  "observed_verdict": "full findings incl. the missing lost-preference gauge (load-bearing)",
+  "parent_hash": null,
+  "role": "findings_memo",
+  "sha256": "b70885162fec81e9b4577f0d459f6fd3d910020b6662d34cb1ef68495eb04062",
+  "status": "deliverable",
+  "target": "Organism fence-benchmark / character-formation lineage"
+}

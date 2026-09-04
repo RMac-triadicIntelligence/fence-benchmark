@@ -1,0 +1,33 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  seal:
+    name: seal integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Blocking. Also catches an accidentally clobbered fence_items.jsonl.
+      - name: Verify seal
+        run: python3 tools/verify_seal.py seal/2026-07-02
+
+  reproduce:
+    name: reproduce sealed results
+    runs-on: ubuntu-latest
+    needs: seal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Blocking, and the point of the repository: the sealed numbers must be
+      # re-derivable from the sealed code. Runs in a scratch dir, ~2 minutes.
+      - name: Reproduce
+        run: python3 tools/reproduce.py --seal-dir seal/2026-07-02

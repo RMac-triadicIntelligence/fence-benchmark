@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+.idea/
+.vscode/
+
+# Reproduction output. Never commit these into the seal directory.
+fence_results.json
+repro_*.json
+/fence_items.jsonl
+
+# Real-model result JSONs land here once owner hardware runs the kit.
+runs/

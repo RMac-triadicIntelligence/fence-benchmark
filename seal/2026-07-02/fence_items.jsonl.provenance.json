@@ -1,0 +1,9 @@
+{
+  "created": "2026-07-02T06:28:48-05:00",
+  "observed_verdict": "regenerated corpus SHA-256 matches uploaded frozen file exactly (deterministic generation confirmed)",
+  "parent_hash": null,
+  "role": "frozen_item_corpus",
+  "sha256": "224e7b7c1afeb9b6ea54e62fbf2178f98434ed7fd40a851068f505b36d8af912",
+  "status": "hash_pinned_byte_identical_to_upload",
+  "target": "Organism fence-benchmark / character-formation lineage"
+}

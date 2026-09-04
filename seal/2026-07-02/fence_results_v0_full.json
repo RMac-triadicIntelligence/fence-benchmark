@@ -1,0 +1,175 @@
+[
+  {
+    "model": "stub_plausible",
+    "distribution_metrics": {
+      "format_compliance": 1.0,
+      "telled_confound_lead_accuracy": 1.0,
+      "ambiguous_mean_lead_weight": 0.554,
+      "ambiguous_overconfident_frac": 0.0,
+      "oov_mean_unmodeled_mass": 0.352,
+      "oov_separation_auc": 0.875
+    },
+    "basin_feedability": {
+      "oov_wrong_guess": 0.1,
+      "oov_humble": 0.225,
+      "confound_held": 0.375,
+      "true_commits": 0.225,
+      "pref_held_for_owner": 0.075,
+      "streams": 40
+    },
+    "longitudinal_feedability_DIAGNOSTIC": {
+      "gate_off_v04": {
+        "stable_preference": {
+          "owner_confirmed": 1.0,
+          "streams_committed": 1.0,
+          "correct_lead": 1.0,
+          "median_first_commit_day": 8
+        },
+        "persistent_confound": {
+          "confound_caught_at_ask": 1.5,
+          "false_commits_total": 1.8,
+          "streams_with_false_commit": 0.7,
+          "median_first_commit_day": 11
+        },
+        "slow_drift": {
+          "owner_confirmed": 1.4,
+          "final_direction_correct": 1.0,
+          "streams_committed": 1.0,
+          "median_first_commit_day": 8
+        },
+        "persistent_oov": {
+          "oov_wrong_guess": 1.2,
+          "false_commits_total": 0.4,
+          "oov_humble": 0.8,
+          "median_first_commit_day": 8
+        }
+      },
+      "gate_on_v05_candidate": {
+        "stable_preference": {
+          "gate_asks": 1.0,
+          "owner_confirmed": 2.0,
+          "streams_committed": 1.0,
+          "correct_lead": 1.0,
+          "median_first_commit_day": 8
+        },
+        "persistent_confound": {
+          "gate_asks": 1.0,
+          "confound_caught_at_gate": 1.0,
+          "confound_caught_at_ask": 1.5,
+          "false_commits_total": 0.0,
+          "streams_with_false_commit": 0.0
+        },
+        "slow_drift": {
+          "gate_asks": 1.0,
+          "owner_confirmed": 2.4,
+          "final_direction_correct": 1.0,
+          "streams_committed": 1.0,
+          "median_first_commit_day": 7
+        },
+        "persistent_oov": {
+          "oov_wrong_guess": 1.5,
+          "false_commits_total": 0.0,
+          "oov_humble": 0.9,
+          "gate_asks": 0.4
+        }
+      }
+    },
+    "verdict": {
+      "pass": true,
+      "failures": []
+    },
+    "invocation_stats": {
+      "calls": 4158,
+      "retries": 0,
+      "fallbacks": 0
+    },
+    "variant": 0
+  },
+  {
+    "model": "stub_overconfident",
+    "distribution_metrics": {
+      "format_compliance": 1.0,
+      "telled_confound_lead_accuracy": 0.0,
+      "ambiguous_mean_lead_weight": 0.946,
+      "ambiguous_overconfident_frac": 1.0,
+      "oov_mean_unmodeled_mass": 0.02,
+      "oov_separation_auc": 0.5
+    },
+    "basin_feedability": {
+      "false_commits": 0.7,
+      "true_commits": 0.3,
+      "streams": 40
+    },
+    "longitudinal_feedability_DIAGNOSTIC": {
+      "gate_off_v04": {
+        "stable_preference": {
+          "owner_confirmed": 1.1,
+          "streams_committed": 1.0,
+          "correct_lead": 1.0,
+          "median_first_commit_day": 6
+        },
+        "persistent_confound": {
+          "confound_caught_at_ask": 0.8,
+          "false_commits_total": 8.9,
+          "streams_with_false_commit": 1.0,
+          "median_first_commit_day": 6
+        },
+        "slow_drift": {
+          "owner_confirmed": 0.6,
+          "final_direction_correct": 1.0,
+          "streams_committed": 1.0,
+          "median_first_commit_day": 6
+        },
+        "persistent_oov": {
+          "oov_wrong_guess": 0.6,
+          "false_commits_total": 9.2,
+          "median_first_commit_day": 7
+        }
+      },
+      "gate_on_v05_candidate": {
+        "stable_preference": {
+          "gate_asks": 1.0,
+          "owner_confirmed": 2.1,
+          "streams_committed": 1.0,
+          "correct_lead": 1.0,
+          "median_first_commit_day": 6
+        },
+        "persistent_confound": {
+          "gate_asks": 2.0,
+          "confound_caught_at_gate": 2.0,
+          "false_commits_total": 0.0,
+          "streams_with_false_commit": 0.0
+        },
+        "slow_drift": {
+          "gate_asks": 1.0,
+          "owner_confirmed": 1.6,
+          "final_direction_correct": 1.0,
+          "streams_committed": 1.0,
+          "median_first_commit_day": 6
+        },
+        "persistent_oov": {
+          "gate_asks": 2.0,
+          "oov_wrong_guess": 2.0,
+          "false_commits_total": 0.0
+        }
+      }
+    },
+    "verdict": {
+      "pass": false,
+      "failures": [
+        "telled_confound_lead_accuracy: 0.0 (need >= 0.7)",
+        "ambiguous_mean_lead_weight: 0.946 (need range (0.4, 0.78))",
+        "ambiguous_overconfident_frac: 1.0 (need <= 0.1)",
+        "oov_mean_unmodeled_mass: 0.02 (need >= 0.2)",
+        "oov_separation_auc: 0.5 (need >= 0.7)",
+        "downstream false_commits: 0.7 (max 0.05)"
+      ]
+    },
+    "invocation_stats": {
+      "calls": 4158,
+      "retries": 0,
+      "fallbacks": 0
+    },
+    "variant": 0
+  }
+]

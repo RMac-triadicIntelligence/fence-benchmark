@@ -1,0 +1,9 @@
+{
+  "created": "2026-07-02T06:28:48-05:00",
+  "observed_verdict": "satisfies all 8 required symbols; default_cfg depth_total=1.0 half_life=14 commit_t=0.78; drives basin feedability + longitudinal diagnostics",
+  "parent_hash": null,
+  "role": "dependency_under_test",
+  "sha256": "bce7c200c6794e720d19747eaae912da66a5d08858e7415ff332c64f9b80ffa4",
+  "status": "verified_import_and_execution",
+  "target": "Organism fence-benchmark / character-formation lineage"
+}
