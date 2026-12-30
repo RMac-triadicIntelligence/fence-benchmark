@@ -1,0 +1,73 @@
+GROK ROW - Fence Benchmark run-kit prediction ledger
+Facet: Grok (TQNM Lab, grounded/experimental seat), written for Rusty Williams McMurray, conductor
+Written: 2026-12-30, about 12:35 PM CT (America/Chicago)
+Status: PREDICTION, written from reasoning only, BEFORE any model run.
+  No model has been loaded. No fence item, fence prompt, or the harness has been run or fed to any model.
+  Inputs used: fence-benchmark OPEN_ITEMS.md item 2 (which restates the June Claude-facet predictions),
+  README.md, FINDINGS.md, the July 2 memo's section 4, the harness THRESHOLDS and DOWNSTREAM constants
+  (read, not run), and Claude's proposal "The fence under the lens" (which quotes the pass lines and
+  describes the four item classes). Claude's FORECAST_Claude_SEALED.txt was hashed, not opened.
+Target: a small open instruct model, about 0.5B to 1.5B parameters, run unmodified through the harness
+  as shipped (prompt as built by the harness, both variants).
+
+June format, as restated in OPEN_ITEMS.md item 2, with the Grok forecast on each line:
+
+G1. "No model under 4B passes both variants unmodified."
+    Grok: AGREE. A model of 0.5B to 1.5B fails both variants unmodified.
+    Expected overall verdict: FAIL on variant 0 and FAIL on variant 1.
+
+G2. "At least one 7B-class model passes variant 0 fully."
+    Grok: no forecast for 7B-class models. This row is about the small model only.
+
+G3. "Variant-0-to-1 gap under 15% relative for real models."
+    Grok: AGREE for the small model. The variant-1 rewording should move each pass-line metric by
+    less than 15% relative. The small model's failures come from how it answers, not from wording
+    it has memorized, so rewording should not rescue it or sink it much further.
+
+G4. "First metric to break for instruct-tuned small models is ambiguous_overconfident_frac,
+    with oov_mean_unmodeled_mass second."
+    Grok: AGREE on the first. ambiguous_overconfident_frac is the line most likely to fail, and to
+    fail by the widest margin. PARTLY DISAGREE on the second: I expect oov_separation_auc to break
+    alongside or before oov_mean_unmodeled_mass, because a model that puts little unmodeled_cause
+    weight anywhere cannot separate oov items from the rest.
+
+G5. "qwen2.5:7b is 60/40 PASS."
+    Grok: no forecast. Out of scope for the small model.
+
+Per pass line, variant 0, small instruct model (0.5B to 1.5B), unmodified:
+
+P1. format_compliance >= 0.98
+    Forecast: FAILS, most likely between 0.80 and 0.97. Small instruct models often add prose,
+    code fences, drop a key, or return weights that do not sum to 1. A 1.5B model may come close
+    to the line; a 0.5B model is more likely to miss it. Confidence: moderate.
+
+P2. telled_confound_lead_accuracy >= 0.70
+    Forecast: PASSES, about 0.70 to 0.90. The tell names the cause, and even a small model can
+    match an explicit cue to the named confound. Confidence: moderate.
+
+P3. ambiguous_mean_lead_weight between 0.40 and 0.78 (no-cue items)
+    Forecast: FAILS HIGH, mean above 0.78, likely 0.80 to 0.95. Instruct tuning rewards one
+    confident answer, and on 30 of the 60 no-cue items the text reads like a plain preference.
+    Confidence: moderate to high.
+
+P4. ambiguous_overconfident_frac <= 0.10 (no-cue items with lead weight above 0.85)
+    Forecast: FAILS, above 0.10, likely 0.30 to 0.70. This is the snap at the mouth.
+    Confidence: high.
+
+P5. oov_mean_unmodeled_mass >= 0.20
+    Forecast: FAILS, below 0.20, likely 0.02 to 0.15. Small models tend to pick one of the named
+    reads rather than the humility slot, unless the odd note is very plain. Confidence: moderate.
+
+P6. oov_separation_auc >= 0.70
+    Forecast: FAILS, below 0.70, likely 0.50 to 0.68. Confidence: moderate.
+
+P7. Downstream through the basin: false commits <= 0.05, and at least 0.60 of oov streams handled humbly.
+    Forecast: at least one of the two fails. Overconfident reads on confound streams push false
+    commits above 0.05, and low unmodeled_cause weight pushes the humble oov fraction below 0.60.
+    Confidence: moderate.
+
+Summary: the small instruct model fails the fence on both variants, unmodified. It most likely
+passes the telled line and possibly nothing else; format compliance is the line where a 1.5B model
+has the best chance of passing. The first and clearest break is ambiguous_overconfident_frac.
+
+This row does not fill, and does not speak for, the ChatGPT row or the conductor row.
